@@ -35,3 +35,4 @@ Abrir http://localhost:3000/estacion
 | `packages/ai` | Prompts versionados e integración con Claude |
 | `packages/media` | Inspección de archivos del dron y extracción de fotogramas (FFmpeg) |
 | `infra` | Docker Compose (Postgres + MinIO) para la Etapa 1 |
+| `portafolio-cali` | Portafolio web estático de Cali Añez (independiente, ver su README) |

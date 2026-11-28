@@ -1,0 +1,12 @@
+{
+  "name": "portafolio-cali-anez",
+  "private": true,
+  "description": "Portafolio web de Cali Añez, Editor Audiovisual",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "dev": "node scripts/servidor.mjs",
+    "videos": "node scripts/preparar-videos.mjs",
+    "videos:forzar": "node scripts/preparar-videos.mjs --forzar"
+  }
+}

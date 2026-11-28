@@ -1,0 +1,3 @@
+# Los originales nunca se publican ni se suben al repositorio
+originales/*
+!originales/.gitkeep
