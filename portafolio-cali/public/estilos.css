@@ -24,6 +24,7 @@
   --f-texto: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --curva: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --curva-cine: cubic-bezier(0.16, 1, 0.3, 1); /* expo out, tipo After Effects */
   --rapido: 180ms;
   --medio: 420ms;
 
@@ -54,6 +55,10 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+}
+main, .pie { overflow-x: hidden; }
+@supports (overflow-x: clip) {
+  main, .pie { overflow-x: clip; }
 }
 
 img, video, svg { display: block; max-width: 100%; }
@@ -97,12 +102,13 @@ p { margin: 0; }
     radial-gradient(120% 60% at var(--luz-x) var(--luz-y), rgba(255, 255, 255, 0.55), transparent 55%),
     linear-gradient(
       172deg,
-      #8d939e 0%,
-      #20232a 22%,
-      #0e1014 44%,
-      #3d434e 58%,
-      #aab0ba 64%,
-      #23272e 72%,
+      #a7adb6 0%,
+      #2a2e36 20%,
+      #0e1014 42%,
+      #3a404b 55%,
+      #e4e8ed 62.5%,
+      #6a707b 66%,
+      #1b1e24 76%,
       #0d0f12 100%
     );
   -webkit-background-clip: text;
@@ -134,23 +140,29 @@ p { margin: 0; }
   padding: inherit;
   color: transparent;
   -webkit-text-stroke: 0;
+  /* Reflejo: banda blanca principal + un destello fino que la sigue */
   background: linear-gradient(
     105deg,
-    transparent 38%,
-    rgba(255, 255, 255, 0.85) 48%,
-    rgba(255, 255, 255, 0.15) 54%,
-    transparent 62%
+    transparent 34%,
+    rgba(255, 255, 255, 0.25) 41%,
+    rgba(255, 255, 255, 0.95) 46%,
+    rgba(255, 255, 255, 0.3) 50%,
+    transparent 53%,
+    rgba(255, 255, 255, 0.7) 56%,
+    transparent 59%
   );
-  background-size: 260% 100%;
-  background-position: 120% 0;
+  background-size: 300% 100%;
+  background-position: 125% 0;
+  background-repeat: no-repeat;
   -webkit-background-clip: text;
   background-clip: text;
   pointer-events: none;
-  animation: brillo 2.4s var(--curva) 0.5s 1 both;
 }
+/* El reflejo recorre la letra solo cuando app.js añade .destello (ocasional, uno a la vez) */
+.cristal.destello::after { animation: brillo 1.9s cubic-bezier(0.45, 0.05, 0.2, 1) both; }
 @keyframes brillo {
-  from { background-position: 120% 0; }
-  to { background-position: -40% 0; }
+  from { background-position: 125% 0; }
+  to { background-position: -25% 0; }
 }
 
 /* ---------- Botones ---------- */
@@ -210,6 +222,11 @@ p { margin: 0; }
     0 0 0 1px rgba(17, 18, 20, 0.05);
   -webkit-backdrop-filter: blur(18px) saturate(1.5);
   backdrop-filter: blur(18px) saturate(1.5);
+  animation: barra-entrada 1s var(--curva-cine) 0.15s both;
+}
+@keyframes barra-entrada {
+  from { opacity: 0; transform: translate3d(-50%, -14px, 0); }
+  to { opacity: 1; transform: translate3d(-50%, 0, 0); }
 }
 .marca {
   display: inline-flex;
@@ -307,6 +324,13 @@ p { margin: 0; }
   letter-spacing: -0.035em;
 }
 .hero-titulo .cristal { display: block; width: max-content; }
+.hero-titulo { transform: translate3d(0, var(--paralaje, 0px), 0); }
+.js .hero-titulo .cristal.escrito { animation: flotar-letra 9s ease-in-out infinite alternate; }
+.js .hero-titulo .cristal.escrito + .cristal.escrito { animation-delay: -4.5s; }
+@keyframes flotar-letra {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -5px, 0); }
+}
 
 .hero-pie { display: grid; gap: 26px; }
 .hero-frase {
@@ -368,6 +392,12 @@ p { margin: 0; }
 
 /* ---------- Categorías ---------- */
 .categorias { display: grid; gap: 18px; }
+@media (min-width: 700px) and (max-width: 1099px) {
+  .categorias { grid-template-columns: 1fr 1fr; }
+  .categoria:nth-child(3) { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+  .categoria:nth-child(3) .categoria-visual { height: auto; min-height: 300px; border-bottom: 0; border-right: 1px solid var(--linea); }
+  .categoria:nth-child(3) .categoria-texto { align-content: center; }
+}
 .categoria {
   position: relative;
   overflow: hidden;
@@ -375,7 +405,6 @@ p { margin: 0; }
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   padding: 0;
-  container-type: inline-size;
   transition: transform var(--medio) var(--curva), box-shadow var(--medio) var(--curva);
 }
 .categoria::before {
@@ -526,7 +555,54 @@ p { margin: 0; }
   border-bottom: 7px solid transparent;
 }
 
-.categoria-texto { position: relative; display: grid; align-content: start; gap: 14px; min-width: 0; padding: 26px 24px 28px; }
+/* Fitness: mancuerna de cristal con discos grafito */
+.mancuerna {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-24deg) translateZ(30px);
+  transform-style: preserve-3d;
+}
+.mancuerna-barra, .disco {
+  position: absolute;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -6px 14px rgba(30, 36, 48, 0.14),
+    0 20px 34px -16px rgba(20, 24, 32, 0.38);
+}
+.mancuerna-barra {
+  left: 8px;
+  right: 8px;
+  top: 102px;
+  height: 16px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #ffffff 0%, #d6dae0 45%, #f4f5f7 70%, #c4c9d1 100%);
+}
+.disco { border-radius: 12px; }
+.disco-int {
+  top: 46px;
+  width: 32px;
+  height: 128px;
+  background: linear-gradient(90deg, #5a606b 0%, #1a1d23 45%, #3a3f48 75%, #121418 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 3px 0 0 rgba(255, 255, 255, 0.12),
+    0 22px 36px -16px rgba(20, 24, 32, 0.45);
+}
+.disco-2 { left: 40px; }
+.disco-3 { right: 40px; }
+.disco-ext {
+  top: 68px;
+  width: 22px;
+  height: 84px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.35) 55%, rgba(255, 255, 255, 0.7));
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.disco-1 { left: 19px; }
+.disco-4 { right: 19px; }
+.escena-mancuerna .esfera-1 { left: 22px; top: 18px; }
+.escena-mancuerna .esfera-3 { right: 30px; top: auto; bottom: 34px; }
+
+.categoria-texto { position: relative; display: grid; align-content: start; gap: 14px; min-width: 0; padding: 26px 24px 28px; container-type: inline-size; }
 .categoria-num {
   font: 600 0.75rem/1 ui-monospace, Menlo, Consolas, monospace;
   letter-spacing: 0.08em;
@@ -536,7 +612,7 @@ p { margin: 0; }
 .categoria-titulo {
   font-weight: 850;
   font-stretch: 104%;
-  font-size: clamp(2rem, 10.5cqi, 4.2rem);
+  font-size: clamp(2rem, 12cqi, 4.2rem);
   line-height: 0.95;
   letter-spacing: -0.035em;
   text-transform: uppercase;
@@ -573,10 +649,15 @@ p { margin: 0; }
 .categoria-estado.activo .punto { background: var(--acento); }
 
 @media (min-width: 900px) {
-  .categorias { grid-template-columns: 1fr 1fr; gap: 24px; }
-  .categoria-visual { height: 360px; }
+  .categorias { gap: 24px; }
+  .categoria-visual { height: 340px; }
   .categoria-texto { padding: 32px 34px 36px; }
-  .escena { scale: 1.15; }
+  .escena { scale: 1.1; }
+}
+@media (min-width: 1100px) {
+  .categorias { grid-template-columns: repeat(3, 1fr); }
+  .escena { scale: 1; }
+  .categoria-texto { padding: 28px 28px 32px; }
 }
 
 .galeria-bloque { margin-top: clamp(48px, 8vw, 80px); }
@@ -995,14 +1076,45 @@ p { margin: 0; }
   .rep-cerrar { top: 20px; right: 20px; }
 }
 
-/* ---------- Animación de entrada (solo con JS) ---------- */
-.js .revelar {
+/* ---------- Animaciones de entrada ----------
+   Solo opacity y transform (aceleradas por GPU en Safari).
+   El estado oculto existe solo con JS activo; app.js añade .visible al entrar en pantalla. */
+.js [data-revelar] {
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 600ms var(--curva), transform 600ms var(--curva);
-  transition-delay: var(--retraso, 0ms);
+  transition:
+    opacity 900ms var(--curva-cine) var(--retraso, 0ms),
+    transform 1100ms var(--curva-cine) var(--retraso, 0ms);
 }
-.js .revelar.visible { opacity: 1; transform: none; }
+.js [data-revelar="izq"] { transform: translate3d(-44px, 0, 0); }
+.js [data-revelar="der"] { transform: translate3d(44px, 0, 0); }
+.js [data-revelar="arriba"] { transform: translate3d(0, 34px, 0); }
+.js [data-revelar="linea"] { transform: scaleX(0); transform-origin: left center; transition-duration: 900ms, 1600ms; }
+.js [data-revelar].visible { opacity: 1; transform: none; }
+
+/* Escalones: elementos internos que entran después de su tarjeta */
+.js [data-revelar] .escalon {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition:
+    opacity 700ms var(--curva-cine) calc(var(--retraso, 0ms) + 260ms + var(--i, 0) * 110ms),
+    transform 900ms var(--curva-cine) calc(var(--retraso, 0ms) + 260ms + var(--i, 0) * 110ms);
+}
+.js [data-revelar].visible .escalon { opacity: 1; transform: none; }
+
+/* Títulos escritos letra a letra */
+.palabra { display: inline-block; white-space: nowrap; }
+.js .letra {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 0.28em, 0);
+  transition:
+    opacity 520ms var(--curva-cine) var(--d, 0ms),
+    transform 820ms var(--curva-cine) var(--d, 0ms);
+}
+.js .titulo-animado.escribiendo .letra { opacity: 1; transform: none; }
+/* Las palabras de cristal se descubren con una máscara que avanza letra a letra (app.js) */
+.js .titulo-animado .cristal:not(.escrito) { clip-path: inset(-40% 100% -40% -10%); }
+.js .titulo-animado .cristal.escrito { clip-path: none; }
 
 /* ---------- Movimiento reducido ---------- */
 @media (prefers-reduced-motion: reduce) {
@@ -1012,7 +1124,10 @@ p { margin: 0; }
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
-  .js .revelar { opacity: 1; transform: none; }
+  .js [data-revelar], .js [data-revelar] .escalon, .js .letra { opacity: 1 !important; transform: none !important; }
+  .js .titulo-animado .cristal { clip-path: none !important; }
+  .cristal.destello::after { animation: none; }
+  .escena, .categoria-visual::after, .barra { animation: none !important; }
   .rec { animation: none; }
 }
 

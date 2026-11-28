@@ -51,7 +51,7 @@ portafolio-cali/
 
 ### Activar los videos en la web
 
-Ahora mismo la sección **Proyectos** muestra solo las tarjetas de categoría **Suplementos** y **Publicidad para empresas** (con el estado «Piezas en preparación»). La galería de videos está construida pero oculta.
+Ahora mismo la sección **Proyectos** muestra solo las tarjetas de categoría **Suplementos**, **Publicidad para empresas** y **Fitness y contenido deportivo** (con el estado «Piezas en preparación»). La galería de videos está construida pero oculta.
 
 Cuando un video esté listo, abre `public/proyectos.js` y cambia en su bloque `publicado: false` por `publicado: true`. Automáticamente:
 - aparece la galería debajo de las categorías (tarjetas 9:16, reproductor con sonido al tocar);
@@ -74,7 +74,7 @@ Abre http://localhost:4321. En Windows también puedes hacer doble clic en `inic
 
 ## 4. Cambiar textos y videos
 
-- **Tarjetas de categoría** (Suplementos, Publicidad para empresas): `public/index.html`, sección «2. PROYECTOS».
+- **Tarjetas de categoría** (Suplementos, Publicidad para empresas, Fitness): `public/index.html`, sección «2. PROYECTOS».
 - **Textos de los proyectos:** `public/proyectos.js`. Son provisionales y neutros; revísalos después de ver cada video completo. No se nombra ninguna marca como cliente: si tienes permiso para mencionarla, añádela al título o la descripción.
 - **Añadir un proyecto:** copia un bloque `{ ... }` en `proyectos.js`, pon el video en `public/videos/` y la miniatura en `public/images/` (o añádelo a la lista de `preparar-videos.mjs`).
 - **Quitar un proyecto:** borra su bloque en `proyectos.js`.
@@ -96,10 +96,25 @@ Alternativas equivalentes: Cloudflare Pages, Vercel o GitHub Pages (en todas, ca
 
 **Tras tener dominio:** en `public/index.html` cambia `og:image` y `twitter:image` por la dirección completa (por ejemplo `https://tudominio.com/images/og.jpg`) y añade `<link rel="canonical" href="https://tudominio.com/">`. Así la vista previa al compartir por WhatsApp o redes funcionará en todas las plataformas.
 
+## Animaciones
+
+Todas están en `public/app.js` y `public/estilos.css` y se desactivan si el dispositivo pide movimiento reducido.
+
+| Efecto | Cómo se controla |
+|---|---|
+| Entradas al hacer scroll | Atributo `data-revelar="izq"`, `"der"`, `"arriba"` o `"linea"` en cualquier elemento del HTML. Los hermanos se escalonan solos. |
+| Elementos internos escalonados | Clase `escalon` dentro de un elemento con `data-revelar` (número, título, descripción…). |
+| Títulos escritos letra a letra | Clase `titulo-animado` en el título. Las letras negras entran una a una; las palabras de cristal se descubren con una máscara letra a letra. |
+| Reflejos del cristal | Cada 2,6–5 s un reflejo recorre una palabra de cristal visible (como mucho una vez cada 6,5 s). Ajustable en la sección «Reflejos de cristal continuos» de `app.js`. |
+| Paralaje y flotación del nombre | Sección «Paralaje suave» de `app.js` y `@keyframes flotar-letra` en el CSS. |
+
+**Rendimiento en iPhone/Safari:** los movimientos usan solo `transform` y `opacity` (acelerados por GPU). El reflejo, que sí repinta, se aplica a una sola palabra a la vez y solo si está en pantalla. Las palabras de cristal no se parten en letras porque Safari podría perder el relleno de cristal.
+
 ## Comprobaciones realizadas
 
 - Anchos de 428/430 px (iPhone 13 Pro Max), 820 px (tablet) y 1440 px (escritorio): sin desplazamiento horizontal.
 - Reproductor: abre, reproduce, navega con anterior/siguiente o flechas, se cierra con Esc y devuelve el foco.
 - Sin videos publicados: solo tarjetas de categoría, galería oculta; con proyectos publicados: galería y contadores por categoría.
 - Proyecto publicado sin archivo de video: póster de respaldo y aviso en el reproductor.
-- `prefers-reduced-motion`: se desactivan animaciones, reflejos y la vista previa al pasar el ratón.
+- `prefers-reduced-motion`: todo visible desde el inicio; se desactivan entradas, escritura, reflejos, paralaje y vista previa.
+- Entradas laterales: sin desplazamiento horizontal durante el scroll completo, en móvil y escritorio.

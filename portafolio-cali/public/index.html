@@ -53,29 +53,29 @@
       </div>
 
       <div class="contenedor hero-contenido">
-        <p class="hero-etiqueta">
+        <p class="hero-etiqueta" data-revelar="izq">
           <span class="rec" aria-hidden="true"></span>
           Editor Audiovisual
           <span class="timecode" aria-hidden="true" id="timecode">00:00:00:00</span>
         </p>
 
-        <h1 class="hero-titulo" id="hero-titulo">
+        <h1 class="hero-titulo titulo-animado" id="hero-titulo" aria-label="Cali Añez">
           <span class="cristal" data-texto="CALI">CALI</span>
           <span class="cristal" data-texto="AÑEZ">AÑEZ</span>
         </h1>
 
         <div class="hero-pie">
-          <p class="hero-frase">
+          <p class="hero-frase" data-revelar="izq">
             Edito videos publicitarios con ritmo, claridad y acabado de marca:
             del material en bruto a una pieza lista para publicar.
           </p>
-          <div class="hero-acciones">
+          <div class="hero-acciones" data-revelar="der">
             <a class="boton boton-primario" href="#proyectos">Ver proyectos</a>
             <a class="boton boton-cristal" href="#contacto">Contactar</a>
           </div>
         </div>
 
-        <div class="regla" aria-hidden="true"></div>
+        <div class="regla" aria-hidden="true" data-revelar="linea"></div>
       </div>
     </section>
 
@@ -83,16 +83,16 @@
     <section class="seccion" id="proyectos" aria-labelledby="proyectos-titulo">
       <div class="contenedor">
         <header class="seccion-cabecera">
-          <p class="seccion-num">01 — Proyectos</p>
-          <h2 class="seccion-titulo" id="proyectos-titulo">
+          <p class="seccion-num" data-revelar="izq">01 — Proyectos</p>
+          <h2 class="seccion-titulo titulo-animado" id="proyectos-titulo">
             Trabajos <span class="cristal cristal-sm" data-texto="seleccionados">seleccionados</span>
           </h2>
-          <p class="seccion-intro">Dos líneas de trabajo principales. Aquí se publicarán las piezas en formato vertical 9:16.</p>
+          <p class="seccion-intro" data-revelar="izq">Tres líneas de trabajo principales. Aquí se publicarán las piezas en formato vertical 9:16.</p>
         </header>
 
         <div class="categorias">
           <!-- Categoría: Suplementos -->
-          <article class="categoria tarjeta revelar" data-grupo="suplementos" aria-labelledby="cat-suplementos">
+          <article class="categoria tarjeta" data-revelar="izq" data-grupo="suplementos" aria-labelledby="cat-suplementos">
             <div class="categoria-visual" aria-hidden="true">
               <div class="escena escena-capsula">
                 <span class="capsula"><span class="capsula-mitad"></span></span>
@@ -102,18 +102,18 @@
               </div>
             </div>
             <div class="categoria-texto">
-              <p class="categoria-num">Categoría 01</p>
-              <h3 class="categoria-titulo" id="cat-suplementos"><span class="cristal" data-texto="Suplementos">Suplementos</span></h3>
-              <p class="categoria-desc">Publicidad de producto con presentación a cámara, planos de detalle, preparación y gráficos de apoyo.</p>
-              <ul class="categoria-etiquetas" role="list">
+              <p class="categoria-num escalon">Categoría 01</p>
+              <h3 class="categoria-titulo titulo-animado" id="cat-suplementos"><span class="cristal" data-texto="Suplementos">Suplementos</span></h3>
+              <p class="categoria-desc escalon">Publicidad de producto con presentación a cámara, planos de detalle, preparación y gráficos de apoyo.</p>
+              <ul class="categoria-etiquetas escalon" role="list">
                 <li>Producto</li><li>Motion graphics</li><li>Color</li>
               </ul>
-              <p class="categoria-estado" data-estado><span class="punto" aria-hidden="true"></span>Piezas en preparación</p>
+              <p class="categoria-estado escalon" data-estado><span class="punto" aria-hidden="true"></span>Piezas en preparación</p>
             </div>
           </article>
 
           <!-- Categoría: Publicidad para empresas -->
-          <article class="categoria tarjeta revelar" data-grupo="empresas" aria-labelledby="cat-empresas" style="--retraso: 90ms">
+          <article class="categoria tarjeta" data-revelar="arriba" data-grupo="empresas" aria-labelledby="cat-empresas">
             <div class="categoria-visual" aria-hidden="true">
               <div class="escena escena-paneles">
                 <span class="panel panel-3"></span>
@@ -126,13 +126,39 @@
               </div>
             </div>
             <div class="categoria-texto">
-              <p class="categoria-num">Categoría 02</p>
-              <h3 class="categoria-titulo" id="cat-empresas"><span class="cristal" data-texto="Publicidad">Publicidad</span><span class="categoria-sub">para empresas</span></h3>
-              <p class="categoria-desc">Anuncios verticales para redes con mensaje claro, animación tipográfica y un ritmo que sostiene la atención.</p>
-              <ul class="categoria-etiquetas" role="list">
+              <p class="categoria-num escalon">Categoría 02</p>
+              <h3 class="categoria-titulo titulo-animado" id="cat-empresas"><span class="cristal" data-texto="Publicidad">Publicidad</span><span class="categoria-sub">para empresas</span></h3>
+              <p class="categoria-desc escalon">Anuncios verticales para redes con mensaje claro, animación tipográfica y un ritmo que sostiene la atención.</p>
+              <ul class="categoria-etiquetas escalon" role="list">
                 <li>Animación tipográfica</li><li>Edición</li><li>Redes</li>
               </ul>
-              <p class="categoria-estado" data-estado><span class="punto" aria-hidden="true"></span>Piezas en preparación</p>
+              <p class="categoria-estado escalon" data-estado><span class="punto" aria-hidden="true"></span>Piezas en preparación</p>
+            </div>
+          </article>
+
+          <!-- Categoría: Fitness y contenido deportivo -->
+          <article class="categoria tarjeta" data-revelar="der" data-grupo="fitness" aria-labelledby="cat-fitness">
+            <div class="categoria-visual" aria-hidden="true">
+              <div class="escena escena-mancuerna">
+                <span class="mancuerna">
+                  <span class="mancuerna-barra"></span>
+                  <span class="disco disco-ext disco-1"></span>
+                  <span class="disco disco-int disco-2"></span>
+                  <span class="disco disco-int disco-3"></span>
+                  <span class="disco disco-ext disco-4"></span>
+                </span>
+                <span class="esfera esfera-1"></span>
+                <span class="esfera esfera-3"></span>
+              </div>
+            </div>
+            <div class="categoria-texto">
+              <p class="categoria-num escalon">Categoría 03</p>
+              <h3 class="categoria-titulo titulo-animado" id="cat-fitness"><span class="cristal" data-texto="Fitness">Fitness</span><span class="categoria-sub">y contenido deportivo</span></h3>
+              <p class="categoria-desc escalon">Edición dinámica para entrenamientos, ejercicios y eventos deportivos, con cortes al ritmo del movimiento.</p>
+              <ul class="categoria-etiquetas escalon" role="list">
+                <li>Ritmo</li><li>Tipografía animada</li><li>Grabación</li>
+              </ul>
+              <p class="categoria-estado escalon" data-estado><span class="punto" aria-hidden="true"></span>Piezas en preparación</p>
             </div>
           </article>
         </div>
@@ -149,32 +175,32 @@
     <section class="seccion" id="especialidades" aria-labelledby="especialidades-titulo">
       <div class="contenedor">
         <header class="seccion-cabecera">
-          <p class="seccion-num">02 — Especialidades</p>
-          <h2 class="seccion-titulo" id="especialidades-titulo">
+          <p class="seccion-num" data-revelar="izq">02 — Especialidades</p>
+          <h2 class="seccion-titulo titulo-animado" id="especialidades-titulo">
             Dónde aporto <span class="cristal cristal-sm" data-texto="más">más</span>
           </h2>
         </header>
 
         <ul class="especialidades" role="list">
-          <li class="tarjeta especialidad revelar">
-            <span class="especialidad-num">01</span>
-            <h3>Publicidad para empresas</h3>
-            <p>Piezas comerciales para redes con mensaje claro, titulares en pantalla y un ritmo que sostiene la atención.</p>
+          <li class="tarjeta especialidad" data-revelar="izq">
+            <span class="especialidad-num escalon">01</span>
+            <h3 class="escalon">Publicidad para empresas</h3>
+            <p class="escalon">Piezas comerciales para redes con mensaje claro, titulares en pantalla y un ritmo que sostiene la atención.</p>
           </li>
-          <li class="tarjeta especialidad revelar">
-            <span class="especialidad-num">02</span>
-            <h3>Publicidad de suplementos</h3>
-            <p>Presentación de producto, planos de detalle y gráficos de apoyo con una estética cuidada y directa.</p>
+          <li class="tarjeta especialidad" data-revelar="der">
+            <span class="especialidad-num escalon">02</span>
+            <h3 class="escalon">Publicidad de suplementos</h3>
+            <p class="escalon">Presentación de producto, planos de detalle y gráficos de apoyo con una estética cuidada y directa.</p>
           </li>
-          <li class="tarjeta especialidad revelar">
-            <span class="especialidad-num">03</span>
-            <h3>Fitness y contenido deportivo</h3>
-            <p>Edición dinámica para entrenamientos, eventos y marcas del ámbito deportivo.</p>
+          <li class="tarjeta especialidad" data-revelar="izq">
+            <span class="especialidad-num escalon">03</span>
+            <h3 class="escalon">Fitness y contenido deportivo</h3>
+            <p class="escalon">Edición dinámica para entrenamientos, eventos y marcas del ámbito deportivo.</p>
           </li>
-          <li class="tarjeta especialidad revelar">
-            <span class="especialidad-num">04</span>
-            <h3>Producción y edición audiovisual</h3>
-            <p>Desde la grabación con cámara y dron hasta la postproducción y la entrega final.</p>
+          <li class="tarjeta especialidad" data-revelar="der">
+            <span class="especialidad-num escalon">04</span>
+            <h3 class="escalon">Producción y edición audiovisual</h3>
+            <p class="escalon">Desde la grabación con cámara y dron hasta la postproducción y la entrega final.</p>
           </li>
         </ul>
       </div>
@@ -184,24 +210,24 @@
     <section class="seccion" id="sobre-mi" aria-labelledby="sobre-titulo">
       <div class="contenedor sobre">
         <header class="seccion-cabecera">
-          <p class="seccion-num">03 — Sobre mí</p>
-          <h2 class="seccion-titulo" id="sobre-titulo">
+          <p class="seccion-num" data-revelar="izq">03 — Sobre mí</p>
+          <h2 class="seccion-titulo titulo-animado" id="sobre-titulo">
             <span class="cristal cristal-num" data-texto="3">3</span>
             <span class="sobre-anios">años editando<br />y creando video</span>
           </h2>
         </header>
-        <div class="sobre-texto revelar">
-          <p class="sobre-destacado">
+        <div class="sobre-texto">
+          <p class="sobre-destacado" data-revelar="der">
             Soy Cali Añez, editor audiovisual. Llevo tres años dedicado a la edición y la creación de videos,
             con foco en publicidad para empresas y contenido publicitario de suplementos.
           </p>
-          <p>
+          <p data-revelar="der">
             Mi trabajo consiste en convertir el material grabado en piezas claras y con intención:
             ordeno la historia, marco el ritmo, animo la tipografía, corrijo el color y cuido cada detalle
             para que el mensaje llegue en los primeros segundos. Cuando el proyecto lo requiere, también
             me encargo de la grabación con cámara y dron.
           </p>
-          <p class="sobre-herramienta">Herramienta principal: <strong>Adobe After Effects</strong></p>
+          <p class="sobre-herramienta" data-revelar="der">Herramienta principal: <strong>Adobe After Effects</strong></p>
         </div>
       </div>
     </section>
@@ -210,19 +236,19 @@
     <section class="seccion" id="servicios" aria-labelledby="servicios-titulo">
       <div class="contenedor">
         <header class="seccion-cabecera">
-          <p class="seccion-num">04 — Servicios</p>
-          <h2 class="seccion-titulo" id="servicios-titulo">
+          <p class="seccion-num" data-revelar="izq">04 — Servicios</p>
+          <h2 class="seccion-titulo titulo-animado" id="servicios-titulo">
             Qué <span class="cristal cristal-sm" data-texto="hago">hago</span>
           </h2>
         </header>
         <ol class="servicios" role="list">
-          <li class="revelar"><span>Edición y postproducción</span></li>
-          <li class="revelar"><span>Motion graphics</span></li>
-          <li class="revelar"><span>Animación tipográfica</span></li>
-          <li class="revelar"><span>Composición y efectos visuales</span></li>
-          <li class="revelar"><span>Corrección de color</span></li>
-          <li class="revelar"><span>Videos publicitarios</span></li>
-          <li class="revelar"><span>Grabación con cámara y dron</span></li>
+          <li data-revelar="izq"><span>Edición y postproducción</span></li>
+          <li data-revelar="izq"><span>Motion graphics</span></li>
+          <li data-revelar="izq"><span>Animación tipográfica</span></li>
+          <li data-revelar="izq"><span>Composición y efectos visuales</span></li>
+          <li data-revelar="izq"><span>Corrección de color</span></li>
+          <li data-revelar="izq"><span>Videos publicitarios</span></li>
+          <li data-revelar="izq"><span>Grabación con cámara y dron</span></li>
         </ol>
       </div>
     </section>
@@ -230,13 +256,13 @@
     <!-- 6. CONTACTO -->
     <section class="seccion contacto" id="contacto" aria-labelledby="contacto-titulo">
       <div class="contenedor">
-        <p class="seccion-num">05 — Contacto</p>
-        <h2 class="contacto-titulo" id="contacto-titulo">
+        <p class="seccion-num" data-revelar="izq">05 — Contacto</p>
+        <h2 class="contacto-titulo titulo-animado" id="contacto-titulo">
           Hablemos de tu<br />
           <span class="cristal" data-texto="próximo video">próximo video</span>
         </h2>
         <div class="contacto-acciones">
-          <a class="tarjeta contacto-canal" href="https://wa.me/59163551476" target="_blank" rel="noopener">
+          <a class="tarjeta contacto-canal" data-revelar="izq" href="https://wa.me/59163551476" target="_blank" rel="noopener">
             <span class="contacto-icono" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3Z"/></svg>
             </span>
@@ -246,7 +272,7 @@
             </span>
             <span class="contacto-flecha" aria-hidden="true">↗</span>
           </a>
-          <a class="tarjeta contacto-canal" href="mailto:anezc6275@gmail.com">
+          <a class="tarjeta contacto-canal" data-revelar="der" href="mailto:anezc6275@gmail.com">
             <span class="contacto-icono" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>
             </span>
@@ -263,7 +289,7 @@
 
   <!-- 7. PIE -->
   <footer class="pie">
-    <div class="contenedor pie-fila">
+    <div class="contenedor pie-fila" data-revelar="arriba">
       <span>Cali Añez · Editor Audiovisual · 2026</span>
       <a href="#inicio">Volver arriba ↑</a>
     </div>
