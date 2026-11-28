@@ -81,7 +81,14 @@ Abre http://localhost:4321. En Windows también puedes hacer doble clic en `inic
 - **Resto de textos** (portada, especialidades, sobre mí, servicios, contacto, pie): `public/index.html`, cada sección está comentada.
 - **Colores y tipografía:** variables al inicio de `public/estilos.css`.
 
-## 5. Publicar con dominio
+## 5. Publicación actual
+
+- **Sitio público:** https://cali-anez.netlify.app (Netlify, plan gratuito; sitio `cali-anez`).
+- Visitor access (inicio de sesión del equipo) está **desactivado** en este sitio para que cualquiera pueda verlo.
+- El plan gratuito muestra la insignia «Powered by Netlify»; solo se puede quitar con un plan de pago.
+- Para actualizarlo: app.netlify.com → sitio `cali-anez` → *Deploys* → arrastra la carpeta `public/` a la zona de despliegue manual.
+
+## 6. Publicar con dominio
 
 El sitio es estático: sirve cualquier hosting de archivos. Se publica **solo la carpeta `public/`**.
 
