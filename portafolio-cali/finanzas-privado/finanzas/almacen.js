@@ -39,6 +39,45 @@ export function crearAlmacenLocal(storage = globalThis.localStorage, clave = CLA
 }
 
 /**
+ * Adaptador principal: archivo en disco a través del servidor local
+ * (scripts/finanzas.mjs → finanzas-privado/datos/finanzas.json).
+ * Además deja una copia espejo en localStorage. Si el archivo aún no existe
+ * pero el navegador ya tenía datos, los traslada al archivo sin perder nada.
+ */
+export function crearAlmacenArchivo(url = "/api/datos", storage = globalThis.localStorage, clave = CLAVE) {
+  const local = crearAlmacenLocal(storage, clave);
+  const espejo = (doc) => { try { storage.setItem(clave, JSON.stringify(doc)); } catch { /* el archivo es la fuente principal */ } };
+  return {
+    tipo: "archivo",
+    async cargar() {
+      const r = await fetch(url, { cache: "no-store" });
+      if (r.status === 204) {
+        const previo = await local.cargar();
+        if (previo.movimientos.length || previo.cobros.length || previo.recurrentes.length || previo.presupuestos.length) {
+          await this.guardar(previo);
+        }
+        return previo;
+      }
+      if (!r.ok) throw new Error("El servidor de Finanzas respondió " + r.status);
+      const doc = migrar(await r.json());
+      espejo(doc);
+      return doc;
+    },
+    async guardar(doc) {
+      let r;
+      try {
+        r = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json", "X-Finanzas": "1" }, body: JSON.stringify(doc) });
+      } catch {
+        throw new Error("no hay conexión con el archivo de Finanzas. ¿Cerraste la ventana de iniciar-finanzas? Vuelve a abrirla e inténtalo de nuevo");
+      }
+      if (!r.ok) throw new Error("el archivo no aceptó los datos (" + r.status + ")");
+      espejo(doc);
+    },
+    suscribir: () => () => {},
+  };
+}
+
+/**
  * Repositorio en memoria sobre un adaptador. Cada cambio se hace como una
  * transacción: se aplica sobre una copia y solo se adopta si se guardó bien.
  */

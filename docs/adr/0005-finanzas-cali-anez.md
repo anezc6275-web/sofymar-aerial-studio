@@ -10,11 +10,11 @@ Cali Añez necesita gestionar ingresos, gastos, cobros a clientes, presupuestos,
 
 ## Decisión
 
-- **Ubicación (decisión del propietario):** página `portafolio-cali/public/finanzas.html` dentro del sitio público, enlazada desde el menú y el pie del portafolio. Lleva `noindex` y no expone datos: todo se guarda en el navegador de quien la usa.
-- **Sin dependencias ni compilación**, igual que el portafolio: módulos ES nativos en `public/finanzas/`. Reutiliza `estilos.css` (barra, marca, botones, tarjetas, pie, tipografía Archivo + Inter) y añade `finanzas.css` con la paleta salvia `#A3B18A`, marfil `#F4F1E8`, oliva `#344437`, arena `#D8D2C3` y carbón `#252A26`, aplicada solo a Finanzas (el portafolio no cambia).
-- **Persistencia:** `localStorage`, clave única `cali-anez:finanzas` (no toca otras claves). Capa en tres piezas:
+- **Ubicación (decisión del propietario, 2026-11-29): privado, no publicado.** El módulo vive en `portafolio-cali/finanzas-privado/`, fuera de `public/` (lo único que se despliega en Netlify), y el portafolio no lo enlaza. Se abre solo en la computadora del propietario con `iniciar-finanzas.bat` / `npm run finanzas` (`scripts/finanzas.mjs`), que escucha únicamente en `127.0.0.1:4322`, rechaza cabeceras `Host` ajenas y exige una cabecera propia para escribir.
+- **Sin dependencias ni compilación**, igual que el portafolio: módulos ES nativos en `finanzas-privado/finanzas/`. Reutiliza `estilos.css` (barra, marca, botones, tarjetas, pie, tipografía Archivo + Inter) y añade `finanzas.css` con la paleta salvia `#A3B18A`, marfil `#F4F1E8`, oliva `#344437`, arena `#D8D2C3` y carbón `#252A26`, aplicada solo a Finanzas (el portafolio no cambia).
+- **Persistencia:** archivo en disco `finanzas-privado/datos/finanzas.json` (en `.gitignore`), escrito de forma atómica, con una copia diaria en `datos/copias/` (60 días). El navegador guarda además una copia espejo en `localStorage` (clave `cali-anez:finanzas`); si el archivo aún no existe, los datos del navegador se trasladan a él. Capa en tres piezas:
   - `modelo.js`: esquema versionado (`version`, `migrar`), validaciones y categorías iniciales.
-  - `almacen.js`: adaptador asíncrono (`cargar`, `guardar`, `suscribir`) + repositorio transaccional (si guardar falla, no se cambia nada; un documento ilegible se conserva aparte, nunca se sobrescribe).
+  - `almacen.js`: adaptadores asíncronos con la misma interfaz (`cargar`, `guardar`, `suscribir`): archivo (principal) y local; repositorio transaccional (si guardar falla, no se cambia nada; un documento ilegible se conserva aparte, nunca se sobrescribe).
   - `calculos.js`: funciones puras probadas con `node --test`.
 - **Migración futura a base de datos:** cada colección equivale a una tabla (`categorias`, `clientes`, `movimientos`, `cobros`, `presupuestos`, `recurrentes`, `ajustes`); cada registro ya lleva `id`, `tenant_id`, `creado` y `actualizado`. Basta con escribir otro adaptador con la misma interfaz que llame a la API; la interfaz no cambia. En ese momento aplican las reglas de RLS por `tenant_id`.
 - **Reglas contables:**
@@ -27,6 +27,6 @@ Cali Añez necesita gestionar ingresos, gastos, cobros a clientes, presupuestos,
 
 ## Consecuencias
 
-- Los datos viven en un solo navegador y dispositivo: se pierden si se borran los datos del sitio. Se ofrece descargar y restaurar una copia `.json` desde «Categorías y ajustes».
-- Cualquier visitante puede abrir la herramienta vacía, pero nunca ve los datos de otra persona.
+- Los datos están en un archivo de la computadora del propietario: sobreviven a borrar el navegador, pero para cambiar de equipo hay que copiar `finanzas-privado/datos/` (o usar «Descargar copia» y «Restaurar copia»).
+- Nadie más puede ver ni abrir Finanzas: no está en internet.
 - No usa Claude ni servicios de pago.

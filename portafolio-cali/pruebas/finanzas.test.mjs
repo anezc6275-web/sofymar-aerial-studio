@@ -1,9 +1,9 @@
 // Pruebas de cálculos del módulo Finanzas. Ejecutar: npm test (desde portafolio-cali/)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import * as M from "../public/finanzas/modelo.js";
-import * as C from "../public/finanzas/calculos.js";
-import { crearAlmacenLocal, crearRepositorio, CLAVE } from "../public/finanzas/almacen.js";
+import * as M from "../finanzas-privado/finanzas/modelo.js";
+import * as C from "../finanzas-privado/finanzas/calculos.js";
+import { crearAlmacenLocal, crearRepositorio, CLAVE } from "../finanzas-privado/finanzas/almacen.js";
 
 const BOB = { moneda: "BOB", consolidar: false, tc: null };
 const cat = (doc, nombre) => doc.categorias.find((c) => c.nombre === nombre).id;

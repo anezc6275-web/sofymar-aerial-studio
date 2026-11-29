@@ -10,9 +10,10 @@ import * as M from "./modelo.js";
 import * as C from "./calculos.js";
 import { columnas, lineas, barrasH } from "./graficos.js";
 import { esc, descargar } from "./util.js";
-import { crearAlmacenLocal, crearRepositorio } from "./almacen.js";
+import { crearAlmacenArchivo, crearRepositorio } from "./almacen.js";
 
-const repo = crearRepositorio(crearAlmacenLocal());
+// Los datos se guardan en un archivo de esta computadora (ver scripts/finanzas.mjs)
+const repo = crearRepositorio(crearAlmacenArchivo());
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const contenedor = $("#fz-vista");
@@ -520,7 +521,7 @@ const VISTAS = {
 
         <section class="tarjeta fz-bloque fz-ancho">
           <header class="fz-bloque-cab"><h2>Copia de seguridad</h2><p>${doc().movimientos.length} movimientos · ${doc().cobros.length} cobros · ${doc().recurrentes.length} recurrentes · ${doc().presupuestos.length} presupuestos</p></header>
-          <p class="fz-nota">Tus datos se guardan en este navegador y persisten al recargar o cerrar. Si borras los datos del navegador o cambias de equipo se pierden: descarga una copia de vez en cuando.</p>
+          <p class="fz-nota">Tus datos se guardan en el archivo <code>finanzas-privado/datos/finanzas.json</code> de esta computadora, con una copia automática por día en <code>datos/copias/</code>. Nada se publica ni se sube a internet. Para llevarlos a otro equipo, descarga una copia y restáurala allí.</p>
           <div class="fz-acciones fz-acciones-izq">
             <button class="boton boton-cristal" data-accion="exportar-json">Descargar copia (.json)</button>
             <label class="boton boton-cristal fz-archivo">Restaurar copia…<input type="file" accept="application/json,.json" data-accion-archivo="importar-json" /></label>
@@ -1377,5 +1378,5 @@ try {
   await repo.iniciar();
   render();
 } catch (err) {
-  contenedor.innerHTML = `<p class="fz-alerta">No se pudo acceder al almacenamiento del navegador (${esc(err.message)}). Revisa que no esté en modo privado estricto o con las cookies/datos del sitio bloqueados.</p>`;
+  contenedor.innerHTML = `<p class="fz-alerta">No se pudo abrir tu archivo de Finanzas (${esc(err.message)}). Abre Finanzas con doble clic en <strong>iniciar-finanzas.bat</strong> (o <code>npm run finanzas</code>) y deja abierta esa ventana.</p>`;
 }

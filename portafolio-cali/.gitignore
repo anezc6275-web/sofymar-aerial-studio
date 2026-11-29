@@ -1,3 +1,6 @@
 # Los originales nunca se publican ni se suben al repositorio
 originales/*
 !originales/.gitkeep
+
+# Finanzas privadas: los datos NUNCA se suben al repositorio
+finanzas-privado/datos/

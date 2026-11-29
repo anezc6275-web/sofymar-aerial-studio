@@ -103,17 +103,18 @@ Alternativas equivalentes: Cloudflare Pages, Vercel o GitHub Pages (en todas, ca
 
 **Tras tener dominio:** en `public/index.html` cambia `og:image` y `twitter:image` por la dirección completa (por ejemplo `https://tudominio.com/images/og.jpg`) y añade `<link rel="canonical" href="https://tudominio.com/">`. Así la vista previa al compartir por WhatsApp o redes funcionará en todas las plataformas.
 
-## Finanzas del estudio
+## Finanzas privadas (no se publican)
 
-Página `public/finanzas.html` (enlace «Finanzas» en el menú y en el pie). Gestiona ingresos y gastos en BOB y USD, cobros a clientes con pagos parciales, presupuestos mensuales, costos recurrentes y reportes con exportación CSV e impresión. Decisiones en [ADR 0005](../docs/adr/0005-finanzas-cali-anez.md).
+Tu archivo de finanzas personal del estudio: ingresos y gastos en BOB y USD, cobros con pagos parciales, presupuesto mensual, costos recurrentes y reportes con CSV e impresión. **Es privado:** vive en `finanzas-privado/`, fuera de `public/`, así que nunca se sube a Netlify, y el portafolio no lo enlaza. Decisiones en [ADR 0005](../docs/adr/0005-finanzas-cali-anez.md).
 
-- **Abrir:** `npm run dev` y entra en http://localhost:4321/finanzas.html (en Netlify: `/finanzas.html`).
-- **Datos:** se guardan solo en el navegador donde los registras (clave `cali-anez:finanzas` de localStorage). Persisten al recargar o cerrar, pero se pierden si borras los datos del sitio o cambias de equipo: usa «Categorías y ajustes → Descargar copia» de vez en cuando.
+- **Abrir (Windows):** doble clic en `iniciar-finanzas.bat`. Se abre http://127.0.0.1:4322 en el navegador. Deja abierta la ventana negra mientras lo usas.
+  Alternativa: `npm run finanzas` desde `portafolio-cali/`.
+- **Solo en tu computadora:** el servidor escucha únicamente en 127.0.0.1; no es visible ni desde la wifi ni desde internet.
+- **Tus datos:** `finanzas-privado/datos/finanzas.json`, con una copia automática por día en `finanzas-privado/datos/copias/` (se guardan 60 días). Esa carpeta está en `.gitignore`: tus cifras nunca se suben a GitHub. Haz copia de esa carpeta si cambias de computadora.
 - **Monedas:** no hay conversión automática. Para ver todo en una sola moneda, define tu tipo de cambio en «Categorías y ajustes».
-- **Cobros:** lo contratado no cuenta como ingreso. Cada pago se registra una sola vez como ingreso vinculado al cobro; si ya habías registrado el ingreso, vincúlalo desde el detalle del cobro.
+- **Cobros:** lo contratado no cuenta como ingreso. Cada pago se registra una sola vez como ingreso vinculado al cobro.
 - **Costos recurrentes:** solo son previsiones hasta que pulsas «Registrar pago».
-- **Código:** `public/finanzas/` (`modelo.js` esquema y validación, `almacen.js` persistencia, `calculos.js` cálculos, `graficos.js`, `app.js` interfaz, `finanzas.css`).
-- **Pruebas:** `npm test` (cálculos, pagos parciales, saldos, presupuestos, recurrentes, CSV y almacenamiento).
+- **Código:** `finanzas-privado/finanzas/` y `scripts/finanzas.mjs`. **Pruebas:** `npm test`.
 
 ## Animaciones
 
