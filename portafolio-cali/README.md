@@ -107,6 +107,7 @@ Alternativas equivalentes: Cloudflare Pages, Vercel o GitHub Pages (en todas, ca
 
 Tu archivo de finanzas personal del estudio: ingresos y gastos en BOB y USD, cobros con pagos parciales, presupuesto mensual, costos recurrentes y reportes con CSV e impresión. **Es privado:** vive en `finanzas-privado/`, fuera de `public/`, así que nunca se sube a Netlify, y el portafolio no lo enlaza. Decisiones en [ADR 0005](../docs/adr/0005-finanzas-cali-anez.md).
 
+- **Abrir desde el iPhone (recomendado):** página privada en tu cuenta de Claude: https://claude.ai/artifact/EJtgDj7N8jig1qxVAs9Q8r. Solo tú puedes abrirla. Los datos se guardan en tu zona privada de esa página (ni el enlace compartido los muestra). Se publica desde `finanzas-privado/claude.html` con los mismos archivos de `finanzas-privado/finanzas/`.
 - **Abrir (Windows):** doble clic en `iniciar-finanzas.bat`. Se abre http://127.0.0.1:4322 en el navegador. Deja abierta la ventana negra mientras lo usas.
   Alternativa: `npm run finanzas` desde `portafolio-cali/`.
 - **Solo en tu computadora:** el servidor escucha únicamente en 127.0.0.1; no es visible ni desde la wifi ni desde internet.

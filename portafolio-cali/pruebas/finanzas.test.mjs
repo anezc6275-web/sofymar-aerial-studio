@@ -190,3 +190,28 @@ test("almacén: persiste, no toca otras claves y revierte si falla al guardar", 
   await repo3.iniciar();
   assert.ok([...mapa.keys()].some((k) => k.startsWith(CLAVE + ":danado:")));
 });
+
+test("almacén Claude: zona privada, un documento por mes y sin escrituras innecesarias", async () => {
+  const { crearAlmacenClaude } = await import("../finanzas-privado/finanzas/almacen.js");
+  const tienda = new Map(); let escrituras = 0; let ruta = "";
+  const col = {
+    async get() { return { docs: [...tienda].map(([id, d]) => ({ id, data: () => structuredClone(d) })) }; },
+    doc: (id) => ({ set: async (d) => { escrituras++; tienda.set(id, structuredClone(d)); }, delete: async () => tienda.delete(id) }),
+    onSnapshot: () => () => {},
+  };
+  const claude = { use: async (n) => (n === "db" ? { collection: (p) => { ruta = p; return col; } } : { id: async () => "u1" }) };
+  const a = crearAlmacenClaude(claude);
+  const d = await a.cargar();
+  assert.equal(ruta, "data/users/u1", "usa la zona privada de la persona");
+  d.movimientos.push({ id: "m1", fecha: "2026-11-02" }, { id: "m2", fecha: "2026-10-05" });
+  await a.guardar(d);
+  assert.ok(tienda.has("mov-2026-11") && tienda.has("mov-2026-10") && tienda.has("meta"));
+  const antes = escrituras;
+  d.movimientos = d.movimientos.filter((m) => m.id !== "m2");
+  await a.guardar(d);
+  assert.equal(escrituras - antes, 0, "solo borra el mes vacío, no reescribe lo demás");
+  assert.ok(!tienda.has("mov-2026-10"));
+  const b = await crearAlmacenClaude(claude).cargar();
+  assert.equal(b.movimientos.length, 1);
+  assert.equal(b.categorias.length, 17);
+});

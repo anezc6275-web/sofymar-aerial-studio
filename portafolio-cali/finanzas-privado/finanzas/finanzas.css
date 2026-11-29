@@ -495,3 +495,8 @@ body.finanzas {
   .fz-tabla td::before { display: none !important; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Página privada en claude.ai: el visor no permite imprimir */
+.fz-en-claude [data-accion="imprimir"] { display: none; }
+/* Lado del teléfono (pantalla horizontal): margen seguro */
+.fz-en-claude .contenedor { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }

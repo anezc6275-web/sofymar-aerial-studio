@@ -10,10 +10,12 @@ import * as M from "./modelo.js";
 import * as C from "./calculos.js";
 import { columnas, lineas, barrasH } from "./graficos.js";
 import { esc, descargar } from "./util.js";
-import { crearAlmacenArchivo, crearRepositorio } from "./almacen.js";
+import { crearAlmacenArchivo, crearAlmacenClaude, crearRepositorio } from "./almacen.js";
 
-// Los datos se guardan en un archivo de esta computadora (ver scripts/finanzas.mjs)
-const repo = crearRepositorio(crearAlmacenArchivo());
+// En claude.ai (iPhone): base de datos privada de la página. En la computadora: archivo local (scripts/finanzas.mjs).
+const EN_CLAUDE = window.FINANZAS_ALMACEN === "claude";
+const repo = crearRepositorio(EN_CLAUDE ? crearAlmacenClaude() : crearAlmacenArchivo());
+if (EN_CLAUDE) document.body.classList.add("fz-en-claude");
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const contenedor = $("#fz-vista");
@@ -521,7 +523,7 @@ const VISTAS = {
 
         <section class="tarjeta fz-bloque fz-ancho">
           <header class="fz-bloque-cab"><h2>Copia de seguridad</h2><p>${doc().movimientos.length} movimientos · ${doc().cobros.length} cobros · ${doc().recurrentes.length} recurrentes · ${doc().presupuestos.length} presupuestos</p></header>
-          <p class="fz-nota">Tus datos se guardan en el archivo <code>finanzas-privado/datos/finanzas.json</code> de esta computadora, con una copia automática por día en <code>datos/copias/</code>. Nada se publica ni se sube a internet. Para llevarlos a otro equipo, descarga una copia y restáurala allí.</p>
+          <p class="fz-nota">${EN_CLAUDE ? "Tus datos se guardan en tu zona privada de esta página en Claude: solo tú puedes verlos, desde cualquier dispositivo con tu cuenta. Descarga una copia de vez en cuando como respaldo." : "Tus datos se guardan en el archivo <code>finanzas-privado/datos/finanzas.json</code> de esta computadora, con una copia automática por día en <code>datos/copias/</code>. Para llevarlos a otro equipo, descarga una copia y restáurala allí."}</p>
           <div class="fz-acciones fz-acciones-izq">
             <button class="boton boton-cristal" data-accion="exportar-json">Descargar copia (.json)</button>
             <label class="boton boton-cristal fz-archivo">Restaurar copia…<input type="file" accept="application/json,.json" data-accion-archivo="importar-json" /></label>
@@ -1227,9 +1229,8 @@ const ACCIONES = {
     await repo.transaccion((copia) => { copia.ajustes.tipoCambio = null; if (copia.ajustes.vista.startsWith("CONS")) copia.ajustes.vista = copia.ajustes.vista.slice(5); });
     toast("Tipo de cambio eliminado");
   },
-  "exportar-json": () => {
-    descargar("finanzas-cali-anez-" + hoy() + ".json", JSON.stringify(doc(), null, 2), "application/json");
-    toast("Copia descargada");
+  "exportar-json": async () => {
+    if (await descargar("finanzas-cali-anez-" + hoy() + ".json", JSON.stringify(doc(), null, 2), "application/json")) toast("Copia descargada");
   },
   "csv-movimientos": () => exportarCSV(movimientosFiltrados(ui.movimientos), "movimientos"),
   "csv-reporte": () => exportarCSV(movimientosFiltrados(ui.reportes), "reporte-" + ui.reportes.desde + "_" + ui.reportes.hasta),
@@ -1250,7 +1251,7 @@ const ACCIONES = {
   },
 };
 
-function exportarCSV(lista, nombre) {
+async function exportarCSV(lista, nombre) {
   if (!lista.length) return toast("No hay movimientos para exportar con estos filtros.");
   const csv = C.aCSV([
     { titulo: "Fecha", valor: (m) => m.fecha },
@@ -1266,8 +1267,7 @@ function exportarCSV(lista, nombre) {
     { titulo: "Cobro vinculado", valor: (m) => (m.cobroId ? cobroDe(m.cobroId)?.proyecto || "" : "") },
     { titulo: "Notas", valor: (m) => m.notas },
   ], lista);
-  descargar("finanzas-" + nombre + ".csv", csv, "text/csv;charset=utf-8");
-  toast(lista.length + " movimientos exportados");
+  if (await descargar("finanzas-" + nombre + ".csv", csv, "text/csv;charset=utf-8")) toast(lista.length + " movimientos exportados");
 }
 
 /* ---------------- Delegación de eventos ---------------- */
@@ -1378,5 +1378,5 @@ try {
   await repo.iniciar();
   render();
 } catch (err) {
-  contenedor.innerHTML = `<p class="fz-alerta">No se pudo abrir tu archivo de Finanzas (${esc(err.message)}). Abre Finanzas con doble clic en <strong>iniciar-finanzas.bat</strong> (o <code>npm run finanzas</code>) y deja abierta esa ventana.</p>`;
+  contenedor.innerHTML = `<p class="fz-alerta">No se pudieron cargar tus finanzas (${esc(err.message)}). ${EN_CLAUDE ? "Revisa tu conexión y vuelve a abrir esta página." : "Abre Finanzas con doble clic en <strong>iniciar-finanzas.bat</strong> (o <code>npm run finanzas</code>) y deja abierta esa ventana."}</p>`;
 }

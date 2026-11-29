@@ -78,6 +78,101 @@ export function crearAlmacenArchivo(url = "/api/datos", storage = globalThis.loc
 }
 
 /**
+ * Adaptador para la página privada en claude.ai (para usar desde el iPhone).
+ * Usa la base de datos de la página, en la zona PRIVADA de cada persona
+ * (data/users/<id>/…): nadie más puede leerla, ni siquiera con el enlace.
+ * Para no superar 256 KiB por documento: un documento por colección y los
+ * movimientos agrupados por mes («mov-AAAA-MM»).
+ */
+export function crearAlmacenClaude(claude = globalThis.claude) {
+  const COLS = ["categorias", "clientes", "cobros", "presupuestos", "recurrentes"];
+  let col = null;
+  let escrito = new Map(); // id de documento → JSON guardado
+  let guardando = 0;
+
+  const conLimite = (promesa, ms, msg) => Promise.race([promesa, new Promise((_, no) => setTimeout(() => no(new Error(msg)), ms))]);
+
+  function partir(doc) {
+    const partes = new Map();
+    partes.set("meta", { version: doc.version, tenant_id: doc.tenant_id, ajustes: doc.ajustes });
+    for (const c of COLS) partes.set(c, { items: doc[c] });
+    for (const m of doc.movimientos) {
+      const k = "mov-" + String(m.fecha || "sin-fecha").slice(0, 7);
+      if (!partes.has(k)) partes.set(k, { items: [] });
+      partes.get(k).items.push(m);
+    }
+    return partes;
+  }
+
+  function unir(docs) {
+    if (!docs.length) return null;
+    const salida = { movimientos: [] };
+    for (const d of docs) {
+      const datos = d.data() || {};
+      if (d.id === "meta") Object.assign(salida, { version: datos.version, tenant_id: datos.tenant_id, ajustes: datos.ajustes });
+      else if (d.id.startsWith("mov-")) salida.movimientos.push(...(datos.items || []));
+      else if (COLS.includes(d.id)) salida[d.id] = datos.items || [];
+    }
+    return migrar(structuredClone(salida));
+  }
+
+  async function coleccion() {
+    if (col) return col;
+    const [db, user] = await conLimite(Promise.all([claude.use("db"), claude.use("user")]), 15000, "no se pudo conectar con tu base de datos");
+    const id = user && (await user.id());
+    if (!db || !id) throw new Error("inicia sesión en Claude para usar tus finanzas");
+    col = db.collection("data/users/" + id);
+    return col;
+  }
+
+  return {
+    tipo: "claude",
+    async cargar() {
+      const c = await coleccion();
+      const snap = await conLimite(c.get(), 15000, "tu base de datos no responde; revisa la conexión y vuelve a abrir la página");
+      escrito = new Map(snap.docs.map((d) => [d.id, JSON.stringify(d.data())]));
+      return unir(snap.docs) || documentoInicial();
+    },
+    async guardar(doc) {
+      const c = await coleccion();
+      const partes = partir(doc);
+      guardando++;
+      try {
+        for (const [id, cuerpo] of partes) {
+          const json = JSON.stringify(cuerpo);
+          if (escrito.get(id) === json) continue;
+          if (json.length > 250000) throw new Error("demasiados movimientos en un solo mes para guardarlos juntos");
+          await c.doc(id).set(cuerpo);
+          escrito.set(id, json);
+        }
+        for (const id of [...escrito.keys()]) {
+          if (!partes.has(id)) { await c.doc(id).delete(); escrito.delete(id); }
+        }
+      } catch (e) {
+        if (e && e.code === "quota_exceeded") throw new Error("se llenó el espacio de la base de datos");
+        throw e instanceof Error ? e : new Error(e?.message || "no se pudo guardar");
+      } finally { guardando--; }
+    },
+    /** Cambios hechos desde otro dispositivo (por ejemplo, la computadora). */
+    suscribir(fn) {
+      let cancelar = () => {};
+      coleccion().then((c) => {
+        cancelar = c.onSnapshot((snap) => {
+          if (guardando || snap.metadata.hasPendingWrites || snap.metadata.fromCache) return;
+          const nuevo = new Map(snap.docs.map((d) => [d.id, JSON.stringify(d.data())]));
+          const igual = nuevo.size === escrito.size && [...nuevo].every(([k, v]) => escrito.get(k) === v);
+          if (igual) return;
+          escrito = nuevo;
+          const doc = unir(snap.docs);
+          if (doc) fn(doc);
+        }, () => {});
+      }).catch(() => {});
+      return () => cancelar();
+    },
+  };
+}
+
+/**
  * Repositorio en memoria sobre un adaptador. Cada cambio se hace como una
  * transacción: se aplica sobre una copia y solo se adopta si se guardó bien.
  */
