@@ -25,11 +25,14 @@ pnpm dev
 
 Abrir http://localhost:3000/estacion
 
+Finanzas personales del propietario: http://localhost:3000/finanzas (ver [ADR 0003](docs/adr/0003-mi-finanzas.md)).
+Pruebas de cálculos: `pnpm --filter @sofymar/web test:finanzas`
+
 ## Estructura
 
 | Carpeta | Contenido |
 |---|---|
-| `apps/web` | PWA Next.js: Estación de Dirección |
+| `apps/web` | PWA Next.js: Estación de Dirección y Mi Finanzas (`/finanzas`, personal, datos locales) |
 | `apps/api` | API Fastify: análisis de fotogramas (simulado o Claude), límite de gasto diario |
 | `packages/shared` | Esquemas y tipos compartidos, plan de tomas de demostración |
 | `packages/ai` | Prompts versionados e integración con Claude |

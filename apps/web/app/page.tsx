@@ -9,6 +9,10 @@ export default function Home() {
         <strong>Estación de Dirección</strong>
         <span>Vista en vivo de DJI Fly, análisis de fotogramas y copiloto por voz.</span>
       </Link>
+      <Link className="card-link" href="/finanzas">
+        <strong>Mi Finanzas</strong>
+        <span>Mis finanzas personales: ingresos, gastos, calendario, presupuestos y ahorros.</span>
+      </Link>
       <p className="muted small">
         El piloto conserva siempre el control del dron. Claude actúa como copiloto externo.
       </p>
