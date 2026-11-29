@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Finanzas | Cali Añez</title>
+  <meta name="description" content="Gestión financiera del estudio Cali Añez: ingresos, gastos, cobros, presupuestos, costos recurrentes y reportes." />
+  <!-- Herramienta interna: los datos viven solo en este navegador. No indexar. -->
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#F4F1E8" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="estilos.css" />
+  <link rel="stylesheet" href="finanzas/finanzas.css" />
+</head>
+<body class="finanzas">
+  <a class="saltar" href="#fz-vista">Saltar al contenido</a>
+
+  <header class="barra" id="barra">
+    <a class="marca" href="index.html" aria-label="Cali Añez, ir al portafolio">
+      <span class="marca-sello" aria-hidden="true">CA</span>
+      <span class="marca-texto">Cali Añez</span>
+    </a>
+    <nav class="menu" aria-label="Principal">
+      <a href="index.html#proyectos">Proyectos</a>
+      <a href="index.html#especialidades">Especialidades</a>
+      <a href="index.html#sobre-mi">Sobre mí</a>
+      <a href="index.html#servicios">Servicios</a>
+      <a href="finanzas.html" aria-current="page">Finanzas</a>
+    </nav>
+    <button type="button" class="boton boton-mini" data-accion="nuevo-mov">+ Movimiento</button>
+  </header>
+
+  <main id="principal" class="fz">
+    <div class="contenedor">
+      <header class="fz-cabecera">
+        <div>
+          <p class="seccion-num">Estudio — Finanzas</p>
+          <h1 class="fz-titulo"><span class="cristal" data-texto="Finanzas">Finanzas</span></h1>
+        </div>
+        <label class="fz-vista-moneda">
+          <span>Ver montos en</span>
+          <select id="fz-moneda" aria-describedby="fz-moneda-ayuda"></select>
+          <small id="fz-moneda-ayuda"></small>
+        </label>
+      </header>
+
+      <nav class="fz-tabs" aria-label="Secciones de Finanzas">
+        <a href="#resumen">Resumen</a>
+        <a href="#movimientos">Movimientos</a>
+        <a href="#cobros">Cobros</a>
+        <a href="#presupuestos">Presupuestos</a>
+        <a href="#recurrentes">Recurrentes</a>
+        <a href="#reportes">Reportes</a>
+        <a href="#ajustes">Categorías y ajustes</a>
+      </nav>
+
+      <div class="fz-alerta" id="fz-alerta" role="alert" hidden></div>
+      <section id="fz-vista" class="fz-vista" tabindex="-1" aria-live="polite">
+        <p class="fz-cargando">Cargando datos…</p>
+      </section>
+      <noscript><p class="fz-alerta">Finanzas necesita JavaScript activado.</p></noscript>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor pie-fila">
+      <span>Cali Añez · Finanzas del estudio · Los datos se guardan solo en este navegador</span>
+      <a href="index.html">← Volver al portafolio</a>
+    </div>
+  </footer>
+
+  <!-- Panel de formularios y detalle -->
+  <dialog class="fz-panel" id="fz-panel" aria-labelledby="fz-panel-titulo">
+    <div class="fz-panel-caja">
+      <header class="fz-panel-cabecera">
+        <h2 id="fz-panel-titulo"></h2>
+        <button type="button" class="fz-cerrar" data-cerrar aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </header>
+      <div class="fz-panel-cuerpo" id="fz-panel-cuerpo"></div>
+    </div>
+  </dialog>
+
+  <!-- Confirmaciones -->
+  <dialog class="fz-panel fz-confirmar" id="fz-confirmar" aria-labelledby="fz-confirmar-texto">
+    <div class="fz-panel-caja">
+      <p id="fz-confirmar-texto"></p>
+      <div class="fz-acciones">
+        <button type="button" class="boton boton-cristal" value="no">Cancelar</button>
+        <button type="button" class="boton boton-peligro" value="si">Confirmar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="fz-tip" id="fz-tip" role="tooltip" hidden></div>
+  <div class="fz-toast" id="fz-toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="finanzas/app.js"></script>
+</body>
+</html>

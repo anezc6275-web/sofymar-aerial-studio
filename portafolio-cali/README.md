@@ -103,6 +103,18 @@ Alternativas equivalentes: Cloudflare Pages, Vercel o GitHub Pages (en todas, ca
 
 **Tras tener dominio:** en `public/index.html` cambia `og:image` y `twitter:image` por la dirección completa (por ejemplo `https://tudominio.com/images/og.jpg`) y añade `<link rel="canonical" href="https://tudominio.com/">`. Así la vista previa al compartir por WhatsApp o redes funcionará en todas las plataformas.
 
+## Finanzas del estudio
+
+Página `public/finanzas.html` (enlace «Finanzas» en el menú y en el pie). Gestiona ingresos y gastos en BOB y USD, cobros a clientes con pagos parciales, presupuestos mensuales, costos recurrentes y reportes con exportación CSV e impresión. Decisiones en [ADR 0005](../docs/adr/0005-finanzas-cali-anez.md).
+
+- **Abrir:** `npm run dev` y entra en http://localhost:4321/finanzas.html (en Netlify: `/finanzas.html`).
+- **Datos:** se guardan solo en el navegador donde los registras (clave `cali-anez:finanzas` de localStorage). Persisten al recargar o cerrar, pero se pierden si borras los datos del sitio o cambias de equipo: usa «Categorías y ajustes → Descargar copia» de vez en cuando.
+- **Monedas:** no hay conversión automática. Para ver todo en una sola moneda, define tu tipo de cambio en «Categorías y ajustes».
+- **Cobros:** lo contratado no cuenta como ingreso. Cada pago se registra una sola vez como ingreso vinculado al cobro; si ya habías registrado el ingreso, vincúlalo desde el detalle del cobro.
+- **Costos recurrentes:** solo son previsiones hasta que pulsas «Registrar pago».
+- **Código:** `public/finanzas/` (`modelo.js` esquema y validación, `almacen.js` persistencia, `calculos.js` cálculos, `graficos.js`, `app.js` interfaz, `finanzas.css`).
+- **Pruebas:** `npm test` (cálculos, pagos parciales, saldos, presupuestos, recurrentes, CSV y almacenamiento).
+
 ## Animaciones
 
 Todas están en `public/app.js` y `public/estilos.css` y se desactivan si el dispositivo pide movimiento reducido.
