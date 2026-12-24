@@ -1,14 +1,14 @@
 """Pruebas del puente. Sin internet ni gasto; solo escriben en .tmp-pruebas/.
 
   python3 -B test_puente.py
-Con OHS_DIR=<copia de open-higgsfield-skills> también se prueban sus scripts reales.
+Tras ejecutar ./iniciar.sh también se prueban los scripts reales del paquete.
 """
 import contextlib, glob, io, json, os, shutil, subprocess, sys, threading, unittest, urllib.error, urllib.request
-import puente, simulador
+import adaptar, comprobar, puente, simulador
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 TMP = os.path.join(AQUI, ".tmp-pruebas", str(os.getpid()))  # permite ejecutar clases en paralelo
-OHS = os.environ.get("OHS_DIR", "")
+OHS = os.path.join(AQUI, ".paquete") if os.path.isdir(os.path.join(AQUI, ".paquete", "skills")) else ""
 BINARIO = b"\x89PNG\r\n\x1a\n\r\n--\x00\xff\r\n"  # incluye saltos que un lector ingenuo corrompería
 
 
@@ -111,6 +111,11 @@ class Puente(Base):
         with self.assertRaises(urllib.error.HTTPError): self.subir()
         self.assertEqual(self.sim.peticiones, [])
 
+    def test_suscripcion_inactiva_no_se_reintenta(self):
+        self.sim.fallos = [(429, "subscription_inactive", None)]
+        self.assertIn("subscription_inactive", self.falla(429, "/history/abc"))
+        self.assertEqual(len(self.sim.peticiones), 1)
+
     def test_limite_de_trabajos(self):
         for _ in range(5): self.enviar(GUARDAR)
         self.falla(403, "/prompt", {"prompt": GUARDAR})
@@ -161,7 +166,7 @@ class Puente(Base):
         with self.assertRaises(ValueError): puente.Nube("http://ejemplo.com", "x")
 
 
-@unittest.skipUnless(OHS, "define OHS_DIR para probar con el paquete real")
+@unittest.skipUnless(OHS, "ejecuta antes ./iniciar.sh")
 class PaqueteReal(Base):
     MAX = 1000
     SK = os.path.join(OHS, "skills")
@@ -243,6 +248,100 @@ class PaqueteReal(Base):
         self.assertIn("core/ASSET", refs)
         self.assertEqual(self.err.getvalue(), "")  # ningún rechazo oculto
         sys.__stderr__.write(f"\n  [corto de {float(info['format']['duration']):.1f} s; {len(self.sim.trabajos)} trabajos simulados] ")
+
+
+@unittest.skipUnless(OHS, "ejecuta antes ./iniciar.sh")
+class DesdeElIphone(Base):
+    """Arranque, comprobación y clip de una foto, como se usarán desde la app."""
+    MAX = 0
+
+    def setUp(self):
+        super().setUp()
+        self.sim.info = self.catalogo()
+
+    @staticmethod
+    def catalogo():
+        """Catálogo con los nodos y modelos de las rutas básicas ya adaptadas."""
+        info = {}
+        for _, ruta in comprobar.BASICAS:
+            for n in comprobar.leer(os.path.join(OHS, "skills", ruta)).values():
+                req = info.setdefault(n["class_type"], {"input": {"required": {}}})["input"]["required"]
+                for k, v in n["inputs"].items():
+                    if isinstance(v, str) and comprobar.PESO.search(v): req.setdefault(k, [[]])[0].append(v)
+        return info
+
+    def ejecutar(self, *a, clave=simulador.CLAVE, **env):
+        return subprocess.run(a, capture_output=True, text=True, cwd=AQUI, timeout=60,
+                              env={**os.environ, "COMFY_API_KEY": clave, "COMFY_NUBE": self.sim.url, **env})
+
+    def py(self, *a, **k):
+        return self.ejecutar(sys.executable, "-B", *a, **k)
+
+    def solo_lecturas(self):
+        self.assertEqual([p for p in self.sim.peticiones if p[0] != "GET"], [])
+
+    def test_adaptacion(self):
+        copia = os.path.join(TMP, "p")
+        for f in (adaptar.FLUJO, adaptar.RUTAS):
+            os.makedirs(os.path.dirname(os.path.join(copia, f)))
+            with open(os.path.join(copia, f), "wb") as s:
+                s.write(subprocess.run(["git", "-C", OHS, "show", "HEAD:" + f], capture_output=True, check=True).stdout)
+        antes = comprobar.leer(os.path.join(copia, adaptar.FLUJO))
+        adaptar.adaptar(copia); uno = comprobar.leer(os.path.join(copia, adaptar.FLUJO))
+        adaptar.adaptar(copia)
+        self.assertEqual(uno, comprobar.leer(os.path.join(copia, adaptar.FLUJO)))
+        self.assertEqual({k for k in antes if antes[k] != uno[k]}, set(adaptar.CARGADORES))
+        self.assertNotIn("gguf", json.dumps(uno).lower())
+        with open(os.path.join(copia, adaptar.RUTAS)) as f: self.assertEqual(f.read().count("366.frames_number"), 1)
+
+    def test_comprobar_todo_listo(self):
+        r = self.py("comprobar.py")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(r.stdout.count("✅"), 7); self.solo_lecturas()
+
+    def test_comprobar_detecta_faltas(self):
+        del self.sim.info["FL_ChatterboxMultilingualTTS"]
+        self.sim.info["UNETLoader"]["input"]["required"]["unet_name"][0].clear()
+        self.sim.info["CheckpointLoaderSimple"]["input"]["required"] = {}
+        r = self.py("comprobar.py")
+        self.assertEqual(r.returncode, 1)
+        for x in ("Falta el nodo: FL_Chatterbox", "Falta el modelo: ltx-2.5-22b", "Sin confirmar: stable-audio"):
+            self.assertIn(x, r.stdout)
+        self.solo_lecturas()
+
+    def test_comprobar_sin_clave(self):
+        r = self.py("comprobar.py", clave="")
+        self.assertEqual(r.returncode, 2); self.assertIn("no reconoce la clave", r.stdout)
+
+    def test_recorrido_completo(self):
+        with contextlib.closing(__import__("socket").socket()) as s:
+            s.bind(("127.0.0.1", 0)); puerto = str(s.getsockname()[1])
+        url = f"http://127.0.0.1:{puerto}"
+        foto = os.path.join(TMP, "foto.jpg")
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=s=4032x3024", "-frames:v", "1", foto], check=True)
+        clip = ("clip.py", foto, "true", "--segundos", "3", "--url", url)
+        previas = set(glob.glob(os.path.join(AQUI, "salidas", "*")))
+        self.addCleanup(self.ejecutar, "./iniciar.sh", "detener")
+        # 1. solo lectura: ni siquiera con --autorizado se puede gastar
+        r = self.ejecutar("./iniciar.sh", PUERTO=puerto); self.assertIn("solo lectura", r.stdout, r.stderr)
+        self.assertIn("Solo es el plan", self.py(*clip).stdout)
+        self.assertIn("no permite más trabajos", self.py(*clip, "--autorizado").stderr)
+        self.solo_lecturas()
+        # 2. con permiso para uno: genera uno y se bloquea
+        self.ejecutar("./iniciar.sh", "1", PUERTO=puerto)
+        r = self.py(*clip, "--autorizado")
+        for d in set(glob.glob(os.path.join(AQUI, "salidas", "*"))) - previas: self.addCleanup(shutil.rmtree, d)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(".mp4", r.stdout); self.assertIn("42 s", r.stdout)
+        w = self.sim.envios[0]["workflow"]
+        self.assertEqual((w["356"]["inputs"]["length"], w["366"]["inputs"]["frames_number"], w["364"]["inputs"]["text"]), (73, 73, "true"))
+        self.assertIn("no permite más trabajos", self.py(*clip, "--autorizado").stderr)
+        self.assertEqual(len(self.sim.trabajos), 1)
+
+    def test_foto_heic(self):
+        foto = os.path.join(TMP, "a.heic")
+        with open(foto, "wb") as f: f.write(b"\0\0\0\x18ftypheic")
+        self.assertIn("HEIC", self.py("clip.py", foto, "x").stderr)
 
 
 if __name__ == "__main__":

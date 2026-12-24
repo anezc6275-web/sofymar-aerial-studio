@@ -8,10 +8,13 @@ El propietario quiere usar Open Higgsfield Skills solo desde el iPhone, sin comp
 
 ## Decisión
 
-- Crear `tools/comfy-puente`: un servidor local que traduce entre ambas API. El paquete se usa sin modificar y se puede actualizar.
+- Crear `tools/comfy-puente`: un servidor local que traduce entre ambas API. El cliente del paquete se usa sin modificar.
 - Usar la API v2. Solo el catálogo de nodos usa la v1, porque la v2 no lo ofrece.
 - Gasto bloqueado por defecto; se habilita con un número máximo de trabajos.
 - Python estándar, igual que el paquete, sin dependencias nuevas.
+
+- Descargar el paquete en una versión fija y adaptar solo esa copia: el flujo de video usa los modelos de la plantilla oficial de Comfy-Org en lugar de GGUF.
+- Usarlo desde el iPhone con el comando `/video-nube`. No hay arranque automático: así las demás sesiones no descargan ni encienden nada.
 
 ## Alternativas descartadas
 

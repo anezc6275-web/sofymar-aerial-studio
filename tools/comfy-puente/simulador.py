@@ -67,7 +67,8 @@ class Nube:
             responder(h, cod, json.dumps(obj).encode())
 
         if ruta == "/api/object_info":
-            return bien(self.info) if h.headers.get("X-API-Key") == CLAVE else error(401, "unauthorized")
+            return bien(self.info) if h.headers.get("X-API-Key") == CLAVE else responder(
+                h, 401, b'{"code":"UNAUTHORIZED","message":"authentication required"}')
         if h.headers.get("Authorization") != "Bearer " + CLAVE:
             return error(401, "unauthorized", "Clave no válida")
         if self.fallos:  # fallos programados por la prueba: (código, code, cabeceras)
@@ -140,7 +141,7 @@ class Nube:
                     self.archivos[aid] = (self.medios[ext], MIME[ext])
                     t["outputs"].append({"node_id": nid, "name": f"ComfyUI_00001_.{ext}", "type": tipo,
                                          "content_type": MIME[ext], "id": aid})
-            t["status"] = "succeeded"
+            t["status"], t["metrics"] = "succeeded", {"queue_ms": 900, "execution_ms": 42000}
 
 
 def responder(h, cod, datos, mime="application/json", cab=None):

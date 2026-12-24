@@ -8,13 +8,16 @@ en 127.0.0.1 y traduce, de modo que el paquete se usa sin modificar.
   python3 puente.py                      # solo lectura: no sube ni genera nada
   python3 puente.py --max-trabajos 5     # permite como máximo 5 generaciones
 
-La clave se lee de COMFY_API_KEY y nunca se imprime. Solo biblioteca estándar.
+La clave se lee de COMFY_API_KEY y nunca se imprime. Si no existe, se envía un
+marcador sin valor que el entorno de Claude sustituye por el secreto de red guardado.
+Solo biblioteca estándar.
 """
 import argparse, json, os, re, shutil, sys, threading, time, uuid
 import urllib.error, urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 NUBE = "https://cloud.comfy.org"
+MARCADOR = "marcador-sin-valor"
 MAX_SUBIDA = 200 * 1024 * 1024  # límite de Comfy Cloud
 MAX_TEXTO = 5 * 1024 * 1024
 ID = re.compile(r"[A-Za-z0-9_-]{1,80}")
@@ -69,8 +72,9 @@ class Nube:
                 if e.code in (301, 302, 303, 307, 308) and metodo == "GET":
                     return self._firmada(e.headers.get("Location", ""), url)
                 espera = e.headers.get("Retry-After", "")
-                espera = int(espera) if espera.isdigit() else 2
-                if reintentar and e.code in (429, 503) and time.monotonic() + espera < limite:
+                # Sin Retry-After no es una cola: la API v1 usa 429 para "suscripción inactiva".
+                hay_espera, espera = espera.isdigit(), int(espera) if espera.isdigit() else 0
+                if reintentar and hay_espera and e.code in (429, 503) and time.monotonic() + espera < limite:
                     e.close(); time.sleep(espera); continue
                 raise ErrorPuente(e.code, self._mensaje(e)) from None
             except (urllib.error.URLError, OSError) as e:
@@ -89,7 +93,8 @@ class Nube:
     @staticmethod
     def _mensaje(e):
         try:
-            err = json.loads(e.read()).get("error") or {}
+            d = json.loads(e.read())
+            err = d["error"] if isinstance(d.get("error"), dict) else d  # v2 lo anida; v1 no
             det = (err.get("details") or {}).get("node_errors")
             return f"{err.get('code', 'error')}: {err.get('message', '')}" + (f" {json.dumps(det)}" if det else "")
         except Exception:
@@ -178,6 +183,7 @@ class Puente:
             "exception_message": err.get("message") or f"Trabajo {estado}", "code": err.get("code") or estado,
             "node_id": err.get("node_id"), "node_type": err.get("class_type"), "node_errors": err.get("node_errors")}]]
         return {pid: {"status": {"status_str": "success" if ok else "error", "completed": ok, "messages": mensajes},
+                      "metrics": t.get("metrics") or {},
                       "outputs": self._salidas(t.get("outputs") or [])}}
 
     def _salidas(self, lista):
@@ -293,6 +299,8 @@ class Manejador(BaseHTTPRequestHandler):
                 self._json(200, p.nodos())
             elif u.path == "/queue":
                 self._json(200, p.cola())
+            elif u.path == "/estado":  # no consulta la nube
+                self._json(200, {"nube": p.nube.base, "max_trabajos": p.max, "usados": p.usados})
             elif u.path.startswith("/history/"):
                 self._json(200, p.historial(u.path[9:]))
             elif u.path == "/view":
@@ -344,9 +352,7 @@ def main():
     a.add_argument("--nube", default=NUBE)
     a.add_argument("--max-trabajos", type=int, default=0, help="0 (por defecto) = solo lectura, sin gasto")
     a = a.parse_args()
-    clave = os.environ.get("COMFY_API_KEY")
-    if not clave:
-        sys.exit("Falta COMFY_API_KEY")
+    clave = os.environ.get("COMFY_API_KEY") or MARCADOR
     s = crear_servidor(Nube(a.nube, clave), a.puerto, a.max_trabajos)
     modo = f"hasta {a.max_trabajos} trabajos" if a.max_trabajos > 0 else "solo lectura"
     print(f"Puente en http://127.0.0.1:{s.server_port} -> {a.nube} ({modo})", flush=True)

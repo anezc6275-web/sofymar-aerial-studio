@@ -2,22 +2,48 @@
 
 Permite usar [Open Higgsfield Skills](https://github.com/mojomast/open-higgsfield-skills) con Comfy Cloud sin modificar el paquete. Los skills hablan con el puente en `127.0.0.1` y este traduce a la API v2 de Comfy Cloud. Solo necesita Python 3.9 o superior.
 
-**Estado:** probado con un servidor simulado. Aún no se ha probado con Comfy Cloud real.
+**Estado:** probado con un servidor simulado. Aún no se ha probado con una clave ni una generación reales.
 
-## Uso
+## Desde el iPhone
+
+1. En la app de Claude, abre una sesión de código con este repositorio y su entorno. Mientras no se fusione, elige la rama `claude/fervent-volta-542j7v`.
+2. Escribe `/video-nube` y lo que necesitas. Claude prepara todo, siempre en solo lectura.
+3. Adjunta la foto en JPEG. Claude muestra el plan y espera tu aprobación antes de gastar.
+
+Cada sesión usa un equipo temporal: guarda los videos que recibas en el chat.
+
+## Comandos (los ejecuta Claude)
 
 ```sh
-# Solo lectura (por defecto): revisa nodos y modelos; no sube ni genera nada
-python3 puente.py
-
-# Permite como máximo 5 generaciones hasta reiniciar el puente
-python3 puente.py --max-trabajos 5
-
-# En otra terminal
-export COMFY_URL=http://127.0.0.1:8190
+./iniciar.sh                 # descarga y adapta el paquete; enciende el puente en solo lectura
+python3 -B comprobar.py      # revisa clave, nodos y modelos sin gastar
+python3 -B clip.py foto.jpg "slow forward aerial move"   # muestra el plan
+./iniciar.sh 1               # GASTO: permite un trabajo
+python3 -B clip.py foto.jpg "..." --autorizado           # GASTO: lo genera
+./iniciar.sh detener
 ```
 
-La clave se lee de `COMFY_API_KEY`. No debe guardarse en el repositorio ni escribirse en el chat.
+Los videos quedan en `salidas/` y los mensajes del puente en `.estado/puente.log`.
+
+## Clave
+
+Se guarda como **secreto de red** del entorno de Claude, nunca en el repositorio ni en el chat. Para el servidor `cloud.comfy.org`:
+
+| API | Cabecera | Prefijo |
+|---|---|---|
+| v2 (generar) | `Authorization` | `Bearer` |
+| v1 (catálogo de nodos) | `X-API-Key` | ninguno |
+
+Está por comprobar si el entorno admite los dos secretos para el mismo servidor.
+
+## Cambios al paquete
+
+`iniciar.sh` descarga una versión fija y `adaptar.py` cambia solo la copia local:
+
+- **Video desde imagen:** el original usa un modelo GGUF y un nodo adicional que no están en las plantillas oficiales. Se usan los tres archivos de la plantilla `video_ltx2_5_i2v`.
+- **Duración:** el audio quedaba fijo en 121 fotogramas aunque cambiara la del video.
+
+La ruta `video.i2v_se` no sirve como alternativa predeterminada: exige también una imagen final.
 
 ## Protecciones
 
@@ -31,10 +57,9 @@ La clave se lee de `COMFY_API_KEY`. No debe guardarse en el repositorio ni escri
 ## Pruebas
 
 ```sh
-OHS_DIR=/ruta/a/open-higgsfield-skills ./probar.sh
+./iniciar.sh && ./iniciar.sh detener   # descarga el paquete
+./probar.sh
 ```
-
-Sin `OHS_DIR` se omiten las pruebas con los scripts reales del paquete.
 
 ## Pendiente de comprobar con la nube real
 

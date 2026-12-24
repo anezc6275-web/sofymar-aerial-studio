@@ -1,2 +1,5 @@
 .tmp-pruebas/
+.paquete/
+.estado/
+salidas/
 __pycache__/
