@@ -28,7 +28,7 @@ class Kaggle(BaseHTTPRequestHandler):
         r = {}
         if m == "GetAcceleratorQuotaStatistics":
             r = {"gpuQuota": {"timeUsed": Kaggle.usado, "timeReserved": "0s", "totalTimeAllowed": "108000s", "isPayToScaleEnabled": Kaggle.pago}}
-        if m == "SaveKernel": r = {"ref": d["slug"], "versionNumber": 1}
+        if m == "SaveKernel": r = {"ref": "/code/" + d["slug"].replace("ana/", "real/"), "versionNumber": 1}
         if m == "GetKernelSessionStatus": r = {"status": Kaggle.status}
         if m == "ListKernelSessionOutput":
             base = f"http://127.0.0.1:{self.server.server_port}/d/"
@@ -93,6 +93,7 @@ class Pruebas(unittest.TestCase):
         c, s = k("--autorizado"); self.assertEqual(c, 0, s)
         d = dict(Kaggle.llamadas)["SaveKernel"]
         self.assertTrue(d["isPrivate"]); self.assertEqual(d["machineShape"], "NvidiaTeslaT4"); self.assertLessEqual(d["sessionTimeoutSeconds"], 18000)
+        with open(f"{AQUI}/trabajos/{P}-anuncio/kaggle.json") as f: self.assertEqual(json.load(f)["ref"], f"real/ohs-{P}-anuncio")
         n = len(Kaggle.llamadas); self.assertIn("Ya se envió", k("--autorizado")[1]); self.assertEqual(len(Kaggle.llamadas), n)
 
     def test_cuaderno_completo(self):

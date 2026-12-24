@@ -70,6 +70,10 @@ def enviar(nombre, autorizado):
                               "isPrivate": True, "enableGpu": True, "enableInternet": True,
                               "machineShape": "NvidiaTeslaT4", "sessionTimeoutSeconds": MAX_SEGUNDOS})
     if r.get("error"): os.remove(reg); raise Fallo(f"Kaggle no lo aceptó: {r['error'][:300]}")
+    # Kaggle usa la cuenta del token aunque el usuario indicado sea otro: vale la referencia que devuelve.
+    real = re.search(r"([A-Za-z0-9-]+/[A-Za-z0-9-]+)/?$", r.get("ref") or "")
+    if real:
+        with open(reg, "w") as f: json.dump({"ref": real[1]}, f)
     print(f"✅ Enviado en privado. Quedaban {libre / 3600:.1f} h gratis esta semana.")
 
 
