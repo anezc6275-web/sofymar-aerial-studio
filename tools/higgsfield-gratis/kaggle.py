@@ -9,7 +9,7 @@
 El token lo añade el proxy del entorno (secreto de red para api.kaggle.com). Nunca se lee
 ni se imprime. Kaggle avisa si la cuenta tiene activado el pago: en ese caso no se envía.
 """
-import json, os, re, subprocess, sys, urllib.error, urllib.request
+import json, os, re, subprocess, sys, time, urllib.error, urllib.request
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 API = os.environ.get("KAGGLE_PRUEBAS_URL", "https://api.kaggle.com") + "/v1/kernels.KernelsApiService/"
@@ -20,12 +20,16 @@ FINAL = {"COMPLETE", "ERROR", "CANCEL_ACKNOWLEDGED"}
 class Fallo(Exception): pass
 
 
-def llamar(metodo, cuerpo=None):
+def llamar(metodo, cuerpo=None, intentos=4):
     r = urllib.request.Request(API + metodo, json.dumps(cuerpo or {}).encode(),
                                {"Content-Type": "application/json", "Authorization": "Bearer marcador-sin-valor"})
     try:
         with urllib.request.urlopen(r, timeout=120) as x: d = json.load(x)
     except urllib.error.HTTPError as e:
+        # Solo se repiten lecturas: un envío nunca se reintenta.
+        if e.code == 429 and metodo != "SaveKernel" and intentos > 1:
+            time.sleep(min(float(e.headers.get("Retry-After") or 30) + 3, 90))
+            return llamar(metodo, cuerpo, intentos - 1)
         if e.code in (401, 403): raise Fallo("Kaggle no acepta el acceso: falta guardar el token gratuito o verificar el teléfono.")
         raise Fallo(f"Kaggle respondió {e.code}")
     except (urllib.error.URLError, TimeoutError) as e: raise Fallo(f"Sin conexión con Kaggle: {e}")
