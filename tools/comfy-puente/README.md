@@ -2,7 +2,7 @@
 
 Permite usar [Open Higgsfield Skills](https://github.com/mojomast/open-higgsfield-skills) con Comfy Cloud sin modificar el paquete. Los skills hablan con el puente en `127.0.0.1` y este traduce a la API v2 de Comfy Cloud. Solo necesita Python 3.9 o superior.
 
-**Estado:** probado con un servidor simulado. Aún no se ha probado con una clave ni una generación reales.
+**Estado:** probado con un servidor simulado. La clave y el catálogo reales funcionan (2026-12-24). Aún no se ha hecho ninguna generación real.
 
 ## Desde el iPhone
 
@@ -34,7 +34,7 @@ Se guarda como **secreto de red** del entorno de Claude, nunca en el repositorio
 | v2 (generar) | `Authorization` | `Bearer` |
 | v1 (catálogo de nodos) | `X-API-Key` | ninguno |
 
-Está por comprobar si el entorno admite los dos secretos para el mismo servidor.
+Comprobado el 2026-12-24: con el secreto `Authorization` basta para las dos API. El segundo solo haría falta si la v1 empezara a rechazarlo.
 
 ## Cambios al paquete
 
@@ -65,7 +65,9 @@ La ruta `video.i2v_se` no sirve como alternativa predeterminada: exige también 
 
 - Que `/api/object_info` siga disponible. Es de la API v1, marcada como obsoleta; la v2 no ofrece equivalente.
 - Que todos los nodos de carga acepten referencias `core/ASSET`, en especial `VHS_LoadVideo`.
-- Que existan los nodos y modelos de cada flujo, y cuánto cuesta cada uno.
+- Cuánto cuesta cada flujo.
+
+El 2026-12-24 había 63 de 92 flujos disponibles: video desde imagen, voz, música, efectos y edición de imagen (Qwen). FLUX 3 Klein no está; el director pasa solo a FLUX.2 Klein 4B, que sí está.
 
 ## Límites del paquete (no del puente)
 
