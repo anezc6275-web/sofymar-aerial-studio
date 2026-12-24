@@ -40,7 +40,9 @@ El cuaderno se envía privado, con un máximo de 5 h, y solo si la cuenta **no**
 
 ## Límites
 
-- **Ningún video se ha generado todavía.** ComfyUI aceptó los flujos, pero memoria, tiempo y calidad en una T4 están sin medir. El propio paquete avisa de que varios modelos pueden no caber.
+- Solo se ha probado `camera.fun` en una GPU real. Imagen, música y avatar siguen sin medir. El propio paquete avisa de que varios modelos pueden no caber.
+- Primera toma real (2026-12-24): 5 s, 23 min en una T4, casa fiel a la foto. El aumento de resolución (`--mejorar`, x2) aún no se ha probado.
+- No hay 4K nativo: un archivo 4K se obtiene ampliando, sin detalle real nuevo.
 - Tomas de 2 a 5 s a 832×480 (o vertical) y 16 fps; el avatar, hasta 20 s a 25 fps.
 - `camera.fun` inventa lo que la foto no muestra. En inmuebles, movimientos cortos, revisar cada toma e indicar que es un video generado.
 - El efecto de lentes y LUT (`post.grade`) necesita un nodo de profundidad que no se instala en CPU; el color puede ajustarse con ffmpeg.

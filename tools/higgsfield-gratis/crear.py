@@ -10,6 +10,7 @@ No genera nada ni usa la red: escribe trabajos/<nombre>/ con el manifiesto
   crear.py casa --manifiesto propio.json      # manifiesto hecho con video-director
 
 Extras: --segundos 5  --narracion "texto en español"  --musica "estilo"  --vertical
+  --mejorar   añade el aumento de resolución x2 del paquete (post.upscale) a cada toma
 """
 import argparse, base64, contextlib, importlib.util, io, json, math, os, re, shutil, subprocess, sys, time, zipfile
 
@@ -86,6 +87,8 @@ def manifiesto(a, d):
     if not tomas: sys.exit("❌ Falta al menos una --foto (inmueble) o una --escena (anuncio)")
     for i, t in enumerate(tomas): t["start_s"] = i * a.segundos
     total = a.segundos * len(tomas)
+    if a.mejorar:
+        for t in tomas: t["extra"] = [{"route": "post.upscale", "status": "pending"}]
     if a.narracion: tomas[0]["narration"] = a.narracion
     m.update(id=a.nombre, created=time.strftime("%Y-%m-%dT%H:%M:%S"), tier="draft", tier_reason="GPU gratuita T4 de 16 GB",
              shots=tomas, post=[], caps={**m["caps"], "max_renders": 40}, log=[],
@@ -133,6 +136,8 @@ def cuaderno(paquete, nombre):
     c[1] = re.sub(r'OUTPUT = "drive"', 'OUTPUT = "zip"', re.sub(r'TUNNEL = "cloudflared"', 'TUNNEL = "none"', c[1]))
     c[1] = re.sub(r"MAX_SESSION_MINUTES = \d+", "MAX_SESSION_MINUTES = 240", c[1])
     c[2] = re.sub(r'PAYLOAD = "[^"]*"', lambda _: f'PAYLOAD = "{base64.b64encode(buf.getvalue()).decode()}"', c[2], count=1)
+    # El ejecutor corta cada trabajo a los 30 min; en una T4 una toma ya tarda unos 20.
+    c[9] = c[9].replace('"--max-minutes"', '"--timeout", "7200", "--max-minutes"')
     fin = f'''import shutil
 shutil.copytree(f"{{ROOT}}/{{BUNDLE}}/outputs", "/kaggle/working/outputs", dirs_exist_ok=True)
 shutil.copy2(f"{{ROOT}}/comfyui.log", "/kaggle/working/comfyui.log")
@@ -154,6 +159,7 @@ def main():
     a.add_argument("--foto", action="append", default=[]); a.add_argument("--escena", action="append", default=[])
     a.add_argument("--audio"); a.add_argument("--descripcion", default="a person speaks naturally to the camera, subtle head movement")
     a.add_argument("--segundos", type=int, default=5, choices=range(2, 6)); a.add_argument("--vertical", action="store_true")
+    a.add_argument("--mejorar", action="store_true")
     a.add_argument("--narracion"); a.add_argument("--musica"); a.add_argument("--manifiesto")
     a = a.parse_args()
     if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", a.nombre) or len(a.nombre) > 40: sys.exit("❌ Nombre: solo minúsculas, números y guiones")

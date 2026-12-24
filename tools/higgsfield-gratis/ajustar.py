@@ -5,6 +5,8 @@
   tamaño fijos en 5 s horizontales, que ahora siguen al proyecto.
 - Dos modelos sin enlace de descarga en el original (ambos Apache 2.0).
 - Música: la duración pedida llega también al codificador (el original dejaba 120 s).
+- Aumento de resolución: el video se procesa por tramos para caber en 16 GB, y con corrección
+  de color, para no alterar los tonos de la toma.
 - Ruta nueva audio.voice_es: la misma plantilla de voz, en español y sin muestra.
 """
 import json, os, sys
@@ -49,6 +51,14 @@ def ajustar(raiz):
     w = leer("voiceover/workflows/voice_chatterbox_multilingual.api.json")
     del w["2"]; w["1"]["inputs"].pop("audio_prompt"); w["1"]["inputs"]["language"] = "Spanish (es)"
     guardar("voiceover/workflows/voice_es.api.json", w)
+    p = "video-upscale/workflows/seedvr2_video_upscale.api.json"; w = leer(p)
+    w["120"] = {"class_type": "SeedVR2TemporalChunk", "inputs": {"latent": ["106", 0], "temporal_overlap": 2, "chunking_mode": "auto"}}
+    w["121"] = {"class_type": "SeedVR2TemporalMerge", "inputs": {"latents": ["109", 0], "temporal_overlap": ["120", 1]}}
+    w["114"]["inputs"]["vae_conditioning"] = w["109"]["inputs"]["latent_image"] = ["120", 0]
+    w["110"]["inputs"]["samples"] = ["121", 0]
+    w["113"]["inputs"]["color_correction_method"] = "lab"
+    guardar(p, w)
+
     # El empaquetador lee de requirements.md qué nodos necesita cada flujo.
     p = os.path.join(s, "voiceover/references/requirements.md")
     with open(p, encoding="utf-8") as f: t = f.read()

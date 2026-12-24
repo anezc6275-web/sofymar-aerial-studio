@@ -51,7 +51,7 @@ class Pruebas(unittest.TestCase):
         cls.s = ThreadingHTTPServer(("127.0.0.1", 0), Kaggle); threading.Thread(target=cls.s.serve_forever, daemon=True).start()
         cls.env = {"KAGGLE_PRUEBAS_URL": f"http://127.0.0.1:{cls.s.server_port}", "KAGGLE_USUARIO": "ana"}
         cls.res = {
-            "casa": correr("crear.py", P + "-casa", "inmueble", "--foto", cls.t + "/f.jpg:dolly-in", "--foto", cls.t + "/f.jpg:pan-right",
+            "casa": correr("crear.py", P + "-casa", "inmueble", "--foto", cls.t + "/f.jpg:dolly-in", "--foto", cls.t + "/f.jpg:pan-right", "--mejorar",
                            "--narracion", "Bienvenido a su hogar.", "--musica", "calm piano"),
             "anuncio": correr("crear.py", P + "-anuncio", "anuncio", "--escena", "a steel watch:beauty-arc:drops slide", "--vertical"),
             "avatar": correr("crear.py", P + "-avatar", "avatar", "--foto", cls.t + "/f.jpg", "--audio", cls.t + "/a.m4a")}
@@ -71,6 +71,8 @@ class Pruebas(unittest.TestCase):
         for r in self.res.values(): self.assertEqual(r[0], 0, r[1])
         self.assertNotIn("still", self.res["casa"][1])       # la foto real no se regenera
         self.assertIn("s01_still", self.res["anuncio"][1])
+        self.assertIn("s02_extra1: post.upscale", self.res["casa"][1])
+        with open(f"{AQUI}/trabajos/{P}-casa/kaggle.ipynb") as f: self.assertIn("7200", f.read())
         self.assertEqual(int(self.flujo("anuncio", "s01_video")["17"]["inputs"]["height"]), 832)
         w = self.flujo("avatar", "s01_video")
         self.assertEqual(w["8"]["inputs"]["num_frames"], 177)   # 7 s a 25 fps, 4n+1
