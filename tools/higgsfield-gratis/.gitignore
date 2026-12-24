@@ -1,0 +1,5 @@
+.paquete/
+.estado/
+.tmp-pruebas/
+trabajos/
+__pycache__/

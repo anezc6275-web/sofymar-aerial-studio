@@ -2,6 +2,8 @@
 
 Permite usar [Open Higgsfield Skills](https://github.com/mojomast/open-higgsfield-skills) con Comfy Cloud sin modificar el paquete. Los skills hablan con el puente en `127.0.0.1` y este traduce a la API v2 de Comfy Cloud. Solo necesita Python 3.9 o superior.
 
+> Opción de pago. La vía gratuita está en `tools/higgsfield-gratis`.
+
 **Estado:** probado con un servidor simulado. La clave y el catálogo reales funcionan (2026-12-24). Aún no se ha hecho ninguna generación real.
 
 ## Desde el iPhone
